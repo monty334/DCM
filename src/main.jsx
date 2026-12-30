@@ -1,41 +1,46 @@
-import {
-  DiscordSDK,
-  patchUrlMappings
-} from "@discord/embedded-app-sdk";
 
+import { DiscordSDK, patchUrlMappings } from "@discord/embedded-app-sdk";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
 
-const discordSdk = new DiscordSDK(
-  import.meta.env.VITE_DISCORD_CLIENT_ID
-);
+const params = new URLSearchParams(window.location.search);
 
-async function startApp() {
-  try {
-    await discordSdk.ready();
+const isDiscord =
+  params.has("frame_id") ||
+  window.location.hostname.endsWith(".discordsays.com");
 
-    patchUrlMappings([
-      {
-        prefix: "/tmdb",
-        target: "api.themoviedb.org"
-      }
-    ]);
+window.__DISCORD_ACTIVITY__ = isDiscord;
 
-    window.__DISCORD_ACTIVITY__ = true;
-
-    console.log("Discord Activity connected!");
-  } catch (error) {
-    window.__DISCORD_ACTIVITY__ = false;
-    console.log("Running in normal browser:", error);
-  }
-
-  createRoot(document.getElementById("root")).render(
-    <StrictMode>
-      <App />
-    </StrictMode>
-  );
+// Set up the TMDB proxy before the app starts making requests.
+if (isDiscord) {
+  patchUrlMappings([
+    {
+      prefix: "/tmdb",
+      target: "api.themoviedb.org"
+    }
+  ]);
 }
 
-startApp();
+// Render the website immediately.
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+
+// Connect to Discord separately.
+if (isDiscord) {
+  const discordSdk = new DiscordSDK(
+    import.meta.env.VITE_DISCORD_CLIENT_ID
+  );
+
+  discordSdk.ready()
+    .then(() => {
+      console.log("Discord Activity connected!");
+    })
+    .catch((error) => {
+      console.error("Discord connection failed:", error);
+    });
+}
