@@ -16,11 +16,15 @@ window.__DISCORD_ACTIVITY__ = isDiscord;
 // Set up the TMDB proxy before the app starts making requests.
 if (isDiscord) {
   patchUrlMappings([
-    {
-      prefix: "/tmdb",
-      target: "api.themoviedb.org"
-    }
-  ]);
+  {
+    prefix: "/tmdb-images",
+    target: "image.tmdb.org"
+  },
+  {
+    prefix: "/tmdb",
+    target: "api.themoviedb.org"
+  }
+]);
 }
 
 // Render the website immediately.
