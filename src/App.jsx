@@ -7,11 +7,9 @@ import {
   Plus, Play, Bell, Settings, Clapperboard, X
 } from "lucide-react";
 import "./App.css";
-
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 const BASE = "https://api.themoviedb.org/3";
 const IMAGE = "https://image.tmdb.org/t/p/";
-
 function poster(path, size = "w500") {
   return path ? `${IMAGE}${size}${path}` : "";
 }
